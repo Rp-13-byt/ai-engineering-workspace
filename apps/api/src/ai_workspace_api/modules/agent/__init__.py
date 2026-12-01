@@ -6,7 +6,11 @@ from ai_workspace_api.modules.agent.models import (
     VerificationResult,
 )
 from ai_workspace_api.modules.agent.tools import AgentToolRegistry, ToolPolicyError
-from ai_workspace_api.modules.agent.verifier import PatchVerifier, VerifiedCodingAgent
+from ai_workspace_api.modules.agent.verifier import (
+    PatchVerifier,
+    SandboxTestRunner,
+    VerifiedCodingAgent,
+)
 
 __all__ = [
     "AgentRunResult",
@@ -14,6 +18,7 @@ __all__ = [
     "AgentToolRegistry",
     "PatchProposal",
     "PatchVerifier",
+    "SandboxTestRunner",
     "ToolCallRecord",
     "ToolPolicyError",
     "VerificationResult",

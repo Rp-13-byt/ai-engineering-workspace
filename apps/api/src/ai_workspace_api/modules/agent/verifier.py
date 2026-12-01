@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 import ast
+import sys
 from collections.abc import Callable
 
+from ai_workspace_api.infrastructure.sandbox import (
+    SandboxedCommandRunner,
+    SandboxPolicyError,
+)
 from ai_workspace_api.modules.agent.models import (
     AgentRunResult,
     AgentState,
@@ -164,3 +169,27 @@ class VerifiedCodingAgent:
             state_history=state_history,
             failure_reason="Exhausted maximum repair attempts; workspace rolled back",
         )
+
+
+class SandboxTestRunner:
+    """Executes pytest verification inside a SandboxedCommandRunner."""
+
+    def __init__(
+        self,
+        sandbox: SandboxedCommandRunner,
+        test_targets: list[str] | None = None,
+    ) -> None:
+        self.sandbox = sandbox
+        self.test_targets = test_targets or []
+
+    def __call__(self) -> tuple[bool, str]:
+        cmd = [sys.executable, "-m", "pytest", "-q", *self.test_targets]
+        try:
+            res = self.sandbox.run_sync(cmd)
+        except SandboxPolicyError as exc:
+            return False, str(exc)
+
+        combined = "\n".join(part for part in (res.stdout, res.stderr) if part).strip()
+        if res.timed_out:
+            return False, f"Test run timed out after {res.duration_seconds}s\n{combined}"
+        return res.succeeded, combined
