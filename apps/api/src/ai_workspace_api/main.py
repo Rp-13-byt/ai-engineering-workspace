@@ -10,6 +10,7 @@ from ai_workspace_api.core.errors import install_error_handlers
 from ai_workspace_api.core.logging import configure_logging
 from ai_workspace_api.core.telemetry import RequestIdMiddleware, install_metrics
 from ai_workspace_api.infrastructure.rate_limit import limiter
+from ai_workspace_api.modules.agent.router import router as agent_router
 from ai_workspace_api.modules.auth.router import router as auth_router
 from ai_workspace_api.modules.changelens.router import router as changelens_router
 from ai_workspace_api.modules.chat.router import router as chat_router
@@ -61,4 +62,5 @@ app.include_router(pull_request_router, prefix=api_prefix)
 app.include_router(tasks_router, prefix=api_prefix)
 app.include_router(docs_router, prefix=api_prefix)
 app.include_router(changelens_router, prefix=api_prefix)
+app.include_router(agent_router, prefix=api_prefix)
 app.include_router(realtime_router)
