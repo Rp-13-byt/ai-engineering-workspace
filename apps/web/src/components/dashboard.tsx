@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/store/workspace-store";
 import type { PullRequestDraft, Repository, SearchResult, WorkspaceTask } from "@/types/api";
 
+import { ChangeLensWorkspace } from "./changelens/changelens-workspace";
 import { IconButton } from "./ui/icon-button";
 
 const DEMO_ORG_ID = "22222222-2222-2222-2222-222222222222";
@@ -159,6 +160,7 @@ export function Dashboard() {
             <ChatPanel repository={selectedRepository} />
             <TaskPanel repository={selectedRepository} />
             <GenerationPanel repository={selectedRepository} />
+            <ChangeLensWorkspace repository={selectedRepository} />
           </section>
         </div>
       </div>
