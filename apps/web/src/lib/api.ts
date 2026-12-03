@@ -1,4 +1,6 @@
 import type {
+  AgentVerifyRequest,
+  AgentVerifyResponse,
   ChangeAnalysis,
   ChangeAnalysisListResponse,
   ChangeAnalysisRequest,
@@ -103,5 +105,10 @@ export const api = {
       `/changelens/repositories/${repositoryId}/analyses?limit=${limit}&offset=${offset}`
     ),
   deleteChangeAnalysis: (analysisId: string) =>
-    request<void>(`/changelens/analyses/${analysisId}`, { method: "DELETE" })
+    request<void>(`/changelens/analyses/${analysisId}`, { method: "DELETE" }),
+  verifyAgentPatches: (input: AgentVerifyRequest) =>
+    request<AgentVerifyResponse>("/agent/verify-patches", {
+      method: "POST",
+      body: JSON.stringify(input)
+    })
 };

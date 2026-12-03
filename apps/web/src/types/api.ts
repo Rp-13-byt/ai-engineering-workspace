@@ -137,3 +137,55 @@ export type ChangeAnalysisListResponse = {
   items: ChangeAnalysis[];
   total: number;
 };
+
+export type AgentState =
+  | "idle"
+  | "planning"
+  | "patching"
+  | "verifying"
+  | "repairing"
+  | "completed"
+  | "failed";
+
+export type PatchProposalInput = {
+  file_path: string;
+  original_content?: string;
+  updated_content: string;
+  rationale?: string;
+};
+
+export type AgentVerifyRequest = {
+  repository_id: string;
+  patches: PatchProposalInput[];
+  workspace_files?: Record<string, string>;
+  test_targets?: string[];
+  run_tests?: boolean;
+  max_attempts?: number;
+};
+
+export type ToolCallRecord = {
+  tool_name: string;
+  arguments: Record<string, unknown>;
+  succeeded: boolean;
+  output: string;
+  error: string | null;
+};
+
+export type VerificationResult = {
+  passed: boolean;
+  syntax_valid: boolean;
+  tests_passed: boolean;
+  errors: string[];
+  test_output: string;
+};
+
+export type AgentVerifyResponse = {
+  repository_id: string;
+  final_state: AgentState;
+  attempts: number;
+  max_attempts: number;
+  verification: VerificationResult | null;
+  tool_calls: ToolCallRecord[];
+  state_history: AgentState[];
+  failure_reason: string | null;
+};
