@@ -1,10 +1,12 @@
 "use client";
 
-import { Shield } from "lucide-react";
+import { Plus, Shield } from "lucide-react";
+import { useState } from "react";
 
 import { useChangeAnalyses } from "@/lib/changelens-hooks";
 import type { Repository } from "@/types/api";
 
+import { AnalyzeChangeForm } from "./analyze-change-form";
 import { FindingsPanel } from "./findings-panel";
 import { RiskBreakdownCard } from "./risk-breakdown-card";
 import { TestPlanViewer } from "./test-plan-viewer";
@@ -14,6 +16,7 @@ type ChangeLensWorkspaceProps = {
 };
 
 export function ChangeLensWorkspace({ repository }: ChangeLensWorkspaceProps) {
+  const [showForm, setShowForm] = useState(false);
   const analysesQuery = useChangeAnalyses(repository?.id ?? null);
   const latestAnalysis = analysesQuery.data?.items?.[0] ?? null;
 
@@ -22,17 +25,38 @@ export function ChangeLensWorkspace({ repository }: ChangeLensWorkspaceProps) {
       aria-label="ChangeLens Risk Intelligence"
       className="col-span-full rounded-none border border-border bg-panel p-4"
     >
-      <div className="flex items-center justify-between border-b border-border pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div className="flex items-center gap-2">
           <Shield className="h-4 w-4 text-indigo-500" aria-hidden="true" />
           <h2 className="text-sm font-semibold">ChangeLens Risk &amp; Test Intelligence</h2>
         </div>
-        {repository && (
-          <span className="font-mono text-xs text-muted">
-            {repository.owner}/{repository.name}
-          </span>
-        )}
+        <div className="flex items-center gap-3">
+          {repository && (
+            <span className="font-mono text-xs text-muted">
+              {repository.owner}/{repository.name}
+            </span>
+          )}
+          {repository && (
+            <button
+              type="button"
+              onClick={() => setShowForm((prev) => !prev)}
+              className="inline-flex items-center gap-1 rounded border border-border px-2.5 py-1 text-xs font-medium transition hover:bg-background"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              {showForm ? "Close" : "New Analysis"}
+            </button>
+          )}
+        </div>
       </div>
+
+      {repository && showForm && (
+        <div className="mt-4">
+          <AnalyzeChangeForm
+            repositoryId={repository.id}
+            onSuccess={() => setShowForm(false)}
+          />
+        </div>
+      )}
 
       {!repository ? (
         <p className="mt-3 text-sm text-muted">
