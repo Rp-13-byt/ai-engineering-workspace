@@ -13,6 +13,7 @@ from ai_workspace_api.core.repository_scope import get_repository_for_organizati
 from ai_workspace_api.modules.changelens.diff_analysis import DiffAnalyzer
 from ai_workspace_api.modules.changelens.graph_models import ImpactGraph
 from ai_workspace_api.modules.changelens.impact_graph import ImpactGraphBuilder
+from ai_workspace_api.modules.changelens.metrics import record_analysis_metrics
 from ai_workspace_api.modules.changelens.reachability import ReachabilityAnalyzer
 from ai_workspace_api.modules.changelens.repository import ChangeLensRepository
 from ai_workspace_api.modules.changelens.risk_engine import ChangeRiskEngine
@@ -121,6 +122,13 @@ class ChangeLensService:
             pr_number=payload.pr_number,
         )
         await self.session.commit()
+
+        record_analysis_metrics(
+            risk_level=risk_result.risk_level.value,
+            selection_mode=payload.selection_mode.value,
+            risk_score=risk_result.overall_risk_score,
+            blast_radius=reachability.total_affected_count,
+        )
 
         loaded = await self.repository.get_analysis_by_id(record.id)
         return self._to_read_schema(loaded or record)
